@@ -225,3 +225,4 @@ certs/
 .env
 .env.*
 .ssh/
+backups/

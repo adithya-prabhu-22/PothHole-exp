@@ -3,10 +3,12 @@ services:
     build: ./drive
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8080:8000"
+      - "8000:8000"
+      - "8080:8000"
     volumes:
       - ./drive_public:/app/data:ro
       - drive_feedback:/app/feedback
+      - ./certs:/app/certs:ro
     environment:
       DRIVE_FEEDBACK_DIR: /app/feedback
       OSRM_URL: ${OSRM_URL:-https://router.project-osrm.org}
@@ -16,14 +18,9 @@ services:
       - /tmp
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-  tunnel:
-    image: cloudflare/cloudflared:latest
-    profiles: [public]
-    command: tunnel --no-autoupdate --url http://drive:8000
-    restart: unless-stopped
-    depends_on:
-      drive:
-        condition: service_healthy
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2", "--proxy-headers", "--forwarded-allow-ips", "*", "--ssl-keyfile", "/app/certs/key.pem", "--ssl-certfile", "/app/certs/cert.pem"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request, ssl; ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE; urllib.request.urlopen('https://127.0.0.1:8000/health', context=ctx)"]
 
 volumes:
   drive_feedback:
