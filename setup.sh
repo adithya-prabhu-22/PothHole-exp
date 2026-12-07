@@ -35,7 +35,7 @@ PY="$(command -v python || command -v "$PYTHON")"
 # ---------- folders + database ----------
 say "Creating folders and the SQLite database"
 mkdir -p data/photos data/runs data/training/raw models certs
-"$PY" -m server.db init
+"$PY" -m backend.db init
 
 # ---------- HTTPS certificate (phones only allow camera + GPS on https) ----------
 LAN_IP=""

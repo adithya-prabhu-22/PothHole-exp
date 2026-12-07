@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Secrets - NEVER COMMIT
+certs/
+*.pem
+.env
+.env.*
+.ssh/
