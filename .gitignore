@@ -226,3 +226,8 @@ certs/
 .env.*
 .ssh/
 backups/
+
+# Ignore raw camera photos (too large for GitHub)
+data/photos/2026-*/
+# But KEEP the AI-generated crops
+!data/photos/crops/
